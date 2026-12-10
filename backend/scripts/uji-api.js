@@ -181,7 +181,8 @@ async function main() {
     const r = await daftarkan(form({ name: '' }));
     assert.equal(r.status, 422);
     assert.equal(r.body.message, 'Data tidak valid');
-    for (const k of ['name', 'owner', 'address', 'whatsapp', 'description', 'consent']) assert.ok(Array.isArray(r.body.errors[k]), `errors.${k} tidak ada`);
+    for (const k of ['name', 'owner', 'address', 'description', 'consent']) assert.ok(Array.isArray(r.body.errors[k]), `errors.${k} tidak ada`);
+    assert.ok(!('whatsapp' in r.body.errors), 'WhatsApp opsional, tidak boleh wajib');
   });
   await uji('WhatsApp / tahun mulai tidak valid -> 422', async () => {
     const r = await daftarkan(form(valid({ whatsapp: '12345', ownerSince: '1800' })));
@@ -425,6 +426,42 @@ async function main() {
     beritaUji = null;
   });
 
+  await uji('Tanggal berita di luar 1900-2100 -> 422', async () => {
+    if (!siap()) return 'lewat';
+    const r = await api('/api/admin/berita', json('POST', { title: 'Tgl', date: '0000-01-01', excerpt: 'e', content: ['c'] }, admin));
+    assert.equal(r.status, 422);
+    assert.ok(r.body.errors.date);
+  });
+  await uji('CSRF: POST/PATCH/DELETE dari situs lain -> 403 (walau pakai cookie/token sah)', async () => {
+    if (!siap()) return 'lewat';
+    const asing = { Origin: 'https://situs-jahat.example' };
+    const fd = new FormData();
+    fd.append('data', JSON.stringify({ title: 'CSRF', date: '2026-01-01', excerpt: 'x', content: ['x'], status: 'terbit' }));
+    assert.equal((await api('/api/admin/berita', { method: 'POST', headers: { ...admin, ...asing }, body: fd })).status, 403);
+    assert.equal((await api('/api/admin/profil', json('PATCH', { visi: 'x' }, { ...admin, ...asing }))).status, 403);
+    assert.equal((await api('/api/admin/umkm/1', { method: 'DELETE', headers: { ...admin, ...asing } })).status, 403);
+    assert.equal((await api('/api/umkm', { method: 'POST', headers: asing, body: form(valid()) })).status, 403);
+    assert.ok(!(await api('/api/berita')).body.data.some((b) => b.title === 'CSRF'));
+  });
+
+  await uji('Unggah foto admin: tanpa login 401, file palsu 422, foto asli 201 + URL bisa dibuka', async () => {
+    const kirim = (isi, headers = {}) => {
+      const fd = new FormData();
+      fd.append('foto', new Blob([isi], { type: 'image/png' }), 'foto.png');
+      return api('/api/admin/foto', { method: 'POST', headers, body: fd });
+    };
+    assert.equal((await kirim(PNG)).status, 401);
+    if (!siap()) return 'lewat';
+    const palsu = await kirim('<?php echo 1; ?>', admin);
+    assert.equal(palsu.status, 422);
+    const r = await kirim(PNG, admin);
+    assert.equal(r.status, 201);
+    assert.match(r.body.data.url, /\/storage\/umkm\/[a-f0-9]{24}\.png$/);
+    const f = await fetch(BASE + new URL(r.body.data.url).pathname);
+    assert.equal(f.status, 200);
+    require('fs').rmSync(require('path').join(__dirname, '..', 'storage', 'umkm', new URL(r.body.data.url).pathname.split('/').pop()), { force: true });
+  });
+
   console.log('\n[Kontrak 11] Admin profil');
   const fileProfil = require('../src/config').PROFIL_ADMIN_PATH;
   const fs = require('fs');
@@ -453,6 +490,22 @@ async function main() {
     assert.deepEqual(r.body.data.struktur, sebelum.struktur);
     assert.deepEqual(r.body.data.misi, sebelum.misi);
     assert.equal((await api('/api/profil')).body.data.visi, 'Visi uji otomatis');
+  });
+  await uji('PATCH struktur hanya pimpinan -> perangkat tidak terhapus', async () => {
+    if (!siap()) return 'lewat';
+    const sebelum = (await api('/api/profil')).body.data.struktur;
+    const r = await api('/api/admin/profil', json('PATCH', { struktur: { pimpinan: { ...sebelum.pimpinan, deskripsi: 'Uji' } } }, admin));
+    assert.equal(r.status, 200);
+    assert.equal(r.body.data.struktur.perangkat.length, sebelum.perangkat.length);
+    assert.equal(r.body.data.struktur.pimpinan.deskripsi, 'Uji');
+  });
+  await uji('photoUrl berbahaya (javascript:, /\\situs-lain) -> 422', async () => {
+    if (!siap()) return 'lewat';
+    const p = (await api('/api/profil')).body.data.struktur.pimpinan;
+    for (const photoUrl of ['javascript:alert(1)', '/\\situs-jahat.example/x.png', '//situs-jahat.example/x.png']) {
+      const r = await api('/api/admin/profil', json('PATCH', { struktur: { pimpinan: { ...p, photoUrl } } }, admin));
+      assert.equal(r.status, 422, photoUrl);
+    }
   });
   if (profilSemula) fs.writeFileSync(fileProfil, profilSemula);
   else fs.rmSync(fileProfil, { force: true });

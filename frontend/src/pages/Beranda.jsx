@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { getBeritaTerbaru } from '../api/berita'
-import { profilDesaTampil } from '../api/profil'
+import { useProfilDesa } from '../hooks/useProfilDesa'
 import { getUmkmList } from '../api/umkm'
 import Icon from '../components/Icon'
 import styles from './Beranda.module.css'
@@ -65,15 +65,17 @@ function UmkmPreviewCard({ umkm }) {
             <Icon name="eye" size={16} />
             Detail Usaha
           </Link>
-          <a
-            className={styles.whatsappButton}
-            href={`https://wa.me/${nomorWhatsapp}`}
-            target="_blank"
-            rel="noreferrer noopener"
-          >
-            <Icon name="whatsapp" size={16} />
-            WhatsApp
-          </a>
+          {nomorWhatsapp && (
+            <a
+              className={styles.whatsappButton}
+              href={`https://wa.me/${nomorWhatsapp}`}
+              target="_blank"
+              rel="noreferrer noopener"
+            >
+              <Icon name="whatsapp" size={16} />
+              WhatsApp
+            </a>
+          )}
         </div>
       </div>
     </article>
@@ -169,7 +171,7 @@ export default function Beranda() {
     setPercobaan((nilai) => nilai + 1)
   }
 
-  const profilDesa = profilDesaTampil()
+  const profilDesa = useProfilDesa()
   const umkmUnggulan = daftarUmkm.slice(0, 3)
   const jumlahUmkm = String(daftarUmkm.length).padStart(2, '0')
   const jumlahPenduduk =
@@ -313,21 +315,13 @@ export default function Beranda() {
           <div className={styles.centerHead}>
             <p className={styles.eyebrow}>Profil &amp; Tata Kelola Pemerintahan</p>
             <h2 id="judul-jargon">Jargon Desa</h2>
-            <p className={styles.centerLead}>{profilDesa.jargon}</p>
+            {profilDesa.jargon && (
+              <p className={styles.centerLead}>{profilDesa.jargon}</p>
+            )}
           </div>
 
           <div className={styles.jargonGrid}>
             <div className={styles.jargonCards}>
-              <article className={styles.infoCard}>
-                <span className={`${styles.infoIcon} ${styles.infoIconLavender}`}>
-                  <Icon name="compass" size={23} />
-                </span>
-                <div>
-                  <h3>Visi &amp; Misi Desa</h3>
-                  <p>{profilDesa.visi}</p>
-                </div>
-              </article>
-
               <article className={styles.infoCard}>
                 <span className={`${styles.infoIcon} ${styles.infoIconMint}`}>
                   <Icon name="layers" size={23} />

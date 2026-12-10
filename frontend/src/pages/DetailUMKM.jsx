@@ -81,7 +81,7 @@ function DetailUMKM() {
 
                     <div className={styles.profileData}>
                         <div className={styles.profileTop}>
-                            <p className={styles.namaPemilik}>{umkm.owner}</p>
+                            <p className={styles.namaPemilik}>{umkm.owner || 'Pemilik belum tercantum'}</p>
                             {umkm.ownerSince !== null && (
                                 <p className={styles.subtitle}>Sejak {umkm.ownerSince}</p>
                             )}
@@ -125,14 +125,16 @@ function DetailUMKM() {
                         </div>
                     )}
 
-                    <a
-                        className={styles.waCta}
-                        href={`https://wa.me/${umkm.whatsapp}`}
-                        target="_blank"
-                        rel="noreferrer"
-                    >
-                        Hubungi Penjual via WhatsApp
-                    </a>
+                    {umkm.whatsapp && (
+                        <a
+                            className={styles.waCta}
+                            href={`https://wa.me/${umkm.whatsapp}`}
+                            target="_blank"
+                            rel="noreferrer"
+                        >
+                            Hubungi Penjual via WhatsApp
+                        </a>
+                    )}
                 </div>
             </div>
 

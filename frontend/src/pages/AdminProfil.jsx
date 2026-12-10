@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, Navigate } from 'react-router-dom'
 import { getProfil, updateProfil } from '../api/profil.js'
+import { unggahFotoAdmin } from '../api/admin.js'
 import AdminNavbar from '../components/AdminNavbar'
 import styles from './AdminProfil.module.css'
 
@@ -65,10 +66,62 @@ function keForm(profil) {
   }
 }
 
+// Foto satu orang di struktur: pratinjau, ganti (unggah), dan hapus.
+function FotoEditor({ url, nama, onChange }) {
+  const [proses, setProses] = useState(false)
+  const [galat, setGalat] = useState('')
+
+  async function pilihFoto(event) {
+    const file = event.target.files?.[0]
+    event.target.value = ''
+    if (!file) return
+    if (file.size > 15 * 1024 * 1024) {
+      setGalat('Foto terlalu besar (maks 15 MB).')
+      return
+    }
+    setProses(true)
+    setGalat('')
+    try {
+      onChange(await unggahFotoAdmin(file))
+    } catch (error) {
+      setGalat(error.message || 'Foto gagal diunggah.')
+    } finally {
+      setProses(false)
+    }
+  }
+
+  return (
+    <div className={styles.fotoEditor}>
+      {url ? (
+        <img className={styles.fotoPreview} src={url} alt={`Foto ${nama || 'perangkat'}`} />
+      ) : (
+        <span className={styles.fotoKosong}>Belum ada foto</span>
+      )}
+      <div className={styles.fotoAksi}>
+        <label className={styles.fotoTombol}>
+          {proses ? 'Mengunggah...' : url ? 'Ganti Foto' : 'Unggah Foto'}
+          <input
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            onChange={pilihFoto}
+            disabled={proses}
+            hidden
+          />
+        </label>
+        {url && !proses && (
+          <button type="button" className={styles.fotoHapus} onClick={() => onChange(null)}>
+            Hapus Foto
+          </button>
+        )}
+        {galat && <p className={styles.fotoGalat}>{galat}</p>}
+      </div>
+    </div>
+  )
+}
+
 function validate(form) {
   const errors = {}
 
-  if (!form.visi.trim()) errors.visi = 'Visi wajib diisi.'
   if (!form.kontak.alamat.trim()) errors.alamat = 'Alamat kantor wajib diisi.'
 
   const email = form.kontak.email.trim()
@@ -487,6 +540,11 @@ function AdminProfil() {
                 />
               </div>
             </div>
+            <FotoEditor
+              url={form.struktur.pimpinan.photoUrl}
+              nama={form.struktur.pimpinan.nama}
+              onChange={(url) => ubahPimpinan('photoUrl', url)}
+            />
             <div className={styles.field}>
               <label htmlFor="pimpinanDeskripsi" className={styles.label}>Deskripsi Tugas</label>
               <textarea
@@ -538,6 +596,13 @@ function AdminProfil() {
                     aria-label={`Deskripsi perangkat ${index + 1}`}
                     value={orang.deskripsi}
                     onChange={(event) => ubahPerangkat(index, 'deskripsi', event.target.value)}
+                  />
+                </div>
+                <div className={styles.wide}>
+                  <FotoEditor
+                    url={orang.photoUrl}
+                    nama={orang.nama}
+                    onChange={(url) => ubahPerangkat(index, 'photoUrl', url)}
                   />
                 </div>
               </div>

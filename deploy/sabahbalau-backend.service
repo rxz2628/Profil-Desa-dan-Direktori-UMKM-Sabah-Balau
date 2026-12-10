@@ -1,0 +1,17 @@
+# Service systemd: backend jalan otomatis saat server menyala dan restart sendiri bila crash.
+# Salin ke /etc/systemd/system/sabahbalau-backend.service (lihat PANDUAN-DEPLOY.md).
+[Unit]
+Description=Backend Website Desa Sabah Balau
+After=network.target
+
+[Service]
+Type=simple
+User=azureuser
+WorkingDirectory=/home/azureuser/sabahbalau/backend
+ExecStart=/usr/bin/node --disable-warning=ExperimentalWarning src/server.js
+Restart=always
+RestartSec=3
+Environment=NODE_ENV=production
+
+[Install]
+WantedBy=multi-user.target

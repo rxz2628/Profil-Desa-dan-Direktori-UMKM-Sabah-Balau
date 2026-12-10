@@ -46,6 +46,7 @@ Bila backend tidak dijalankan saat development, frontend otomatis memakai data c
 | PATCH | `/api/admin/berita/:id` | **Admin**: ubah berita (slug tetap) |
 | DELETE | `/api/admin/berita/:id` | **Admin**: hapus berita beserta foto utamanya |
 | PATCH | `/api/admin/profil` | **Admin**: ganti bagian profil yang dikirim |
+| POST | `/api/admin/foto` | **Admin**: unggah 1 foto (field `foto`), mis. foto perangkat desa → `{ data: { url } }` |
 | GET | `/storage/umkm/<file>` | Foto UMKM dan foto utama berita |
 
 Format: sukses `{ "data": ... }`, error `{ "message": "..." }`, validasi `422` dengan `errors`.
@@ -109,7 +110,7 @@ datanya biarkan `null`. Perubahan langsung terbaca. Perubahan dari halaman admin
 ```bash
 npm run seed:reset
 npm start                   # terminal 1
-npm test                    # terminal 2 — 46 uji kontrak & keamanan
+npm test                    # terminal 2 — 51 uji kontrak & keamanan
 ```
 
 `ADMIN_PASSWORD` di `.env` harus terisi agar uji admin berjalan. Data uji dihapus otomatis.

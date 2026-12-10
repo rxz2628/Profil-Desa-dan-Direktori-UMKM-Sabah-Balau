@@ -13,6 +13,11 @@ const { createUmkm } = require('../src/umkm');
 const berita = require('../src/berita');
 
 const reset = process.argv.includes('--reset');
+// --sekali: dipakai saat server menyala di hosting. Data awal hanya diisi pada start pertama
+// (ditandai file .seed-selesai di folder database), supaya data warga tidak pernah tertimpa.
+const sekali = process.argv.includes('--sekali');
+const { DB_PATH } = require('../src/config');
+const PENANDA = path.join(path.dirname(DB_PATH), '.seed-selesai');
 
 async function contohDariFrontend() {
   const file = path.join(__dirname, '..', '..', 'frontend', 'src', 'data', 'umkm.js');
@@ -26,19 +31,11 @@ async function contohDariFrontend() {
   }
 }
 
-// Dipakai bila folder frontend tidak ada di samping backend.
-const bawaan = [1, 2, 3].map((i) => ({
-  slug: `umkm-${i}`, name: `UMKM ${i}`, owner: `Owner ${i}`, ownerSince: 2019 + i, address: 'Sabah Balau', mapsUrl: null,
-  whatsapp: '628123456789', priceMin: 10000 * i, openingHours: 'Setiap hari, 08.00–17.00 WIB',
-  description: `Contoh UMKM ${i}, ini deskripsi dari UMKM ${i}.`, images: [],
-  products: [{ name: `Produk ${i}`, description: `Deskripsi produk ${i}`, price: 10000 * i }],
-}));
+// Dipakai bila folder frontend tidak ada di samping backend: tidak ada data karangan.
+const bawaan = [];
 
-// Pendaftaran yang masih menunggu review admin: TIDAK boleh muncul di GET /api/umkm.
-const menunggu = [
-  { name: 'UMKM Menunggu Persetujuan', owner: 'Owner Baru', ownerSince: 2024, address: 'Dusun 1A, Sabah Balau', whatsapp: '628129999999', priceMin: 5000, openingHours: 'Setiap hari, 07.00–21.00 WIB', description: 'Contoh pendaftaran baru yang belum ditinjau admin.' },
-  { name: 'Contoh Pendaftaran Kedua', owner: 'Owner Kedua', ownerSince: null, address: 'Dusun 2B, Sabah Balau', whatsapp: '628128888888', priceMin: null, openingHours: null, description: 'Contoh pendaftaran tanpa harga dan jam buka, untuk dilengkapi admin.' },
-];
+// Data contoh pendaftaran pending sudah dihapus (hanya data UMKM asli yang dipakai).
+const menunggu = [];
 
 // Berita contoh dari frontend/src/data/berita.js. File itu meng-import gambar (khusus Vite),
 // jadi baris import gambar diganti null sebelum dibaca: berita contoh tampil tanpa foto utama.
@@ -88,10 +85,19 @@ async function main() {
     createUmkm(c, Array.isArray(c.products) ? c.products : [], (c.images || []).map((file) => ({ file })), 'approved');
   }
   for (const c of menunggu) createUmkm(c, [], [], 'pending');
-  console.log(`${contoh.length} UMKM contoh (${dariFrontend ? 'dari data frontend' : 'bawaan'}, berstatus aktif) + ${menunggu.length} pendaftaran pending ditambahkan.`);
+  console.log(`${contoh.length} UMKM (${dariFrontend ? 'dari data frontend' : 'bawaan'}, berstatus aktif) ditambahkan.`);
 }
 
-main().catch((e) => {
+async function jalankan() {
+  if (sekali && fs.existsSync(PENANDA)) {
+    console.log('Data awal sudah pernah diisi, seed dilewati.');
+    return;
+  }
+  await main();
+  if (sekali) fs.writeFileSync(PENANDA, new Date().toISOString() + '\n');
+}
+
+jalankan().catch((e) => {
   console.error(e);
   process.exit(1);
 });

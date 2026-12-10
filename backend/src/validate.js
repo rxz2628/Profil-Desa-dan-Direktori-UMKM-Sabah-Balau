@@ -63,8 +63,8 @@ function validateUmkmData(data, { wajibSetuju = false } = {}) {
   else if (address.length > 200) add('address', 'Alamat maksimal 200 karakter');
 
   const whatsapp = normalizeWhatsapp(data.whatsapp);
-  if (!text(data.whatsapp)) add('whatsapp', 'Nomor WhatsApp wajib diisi');
-  else if (!/^62\d{8,13}$/.test(whatsapp)) add('whatsapp', 'Nomor WhatsApp harus diawali 62 dan berisi 10–15 angka');
+  // WhatsApp opsional (tidak semua pemilik UMKM mau mencantumkan); bila diisi harus valid.
+  if (text(data.whatsapp) && !/^62\d{8,13}$/.test(whatsapp)) add('whatsapp', 'Nomor WhatsApp harus diawali 62 dan berisi 10–15 angka');
 
   const description = text(data.description);
   if (!description) add('description', 'Deskripsi wajib diisi');

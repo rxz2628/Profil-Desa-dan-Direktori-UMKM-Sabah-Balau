@@ -134,7 +134,9 @@ function validasi(body) {
   const foto = (k, v) => {
     const t = teks(k, v, 500);
     if (!t) return null;
-    if (/^https?:\/\//i.test(t) || (t.startsWith('/') && !t.startsWith('//'))) return t;
+    // Link http(s), atau path gambar di situs sendiri (mis. /images/kades.jpg).
+    // "/\evil.com" ditolak karena browser membacanya sebagai "//evil.com".
+    if (/^https?:\/\/[^\s\\]+$/i.test(t) || /^\/[A-Za-z0-9._~\-][A-Za-z0-9._~\-/]*$/.test(t)) return t;
     salah(k, 'Harus link http(s) atau path gambar');
     return null;
   };
@@ -162,7 +164,10 @@ function validasi(body) {
   if ('struktur' in body) {
     const st = objek('struktur', body.struktur);
     if (st) {
-      const p = objek('struktur.pimpinan', st.pimpinan) || {};
+      // Di dalam struktur, pimpinan / perangkat yang tidak dikirim tetap seperti sebelumnya
+      // (supaya kiriman { struktur: { pimpinan } } tidak menghapus semua perangkat).
+      const lama = load().struktur;
+      const p = 'pimpinan' in st ? objek('struktur.pimpinan', st.pimpinan) || {} : lama.pimpinan;
       const pimpinan = {
         nama: teks('struktur.pimpinan.nama', p.nama, 100, true),
         jabatan: teks('struktur.pimpinan.jabatan', p.jabatan, 100, true),
@@ -171,7 +176,7 @@ function validasi(body) {
         email: email('struktur.pimpinan.email', p.email),
         photoUrl: foto('struktur.pimpinan.photoUrl', p.photoUrl),
       };
-      const perangkat = daftar('struktur.perangkat', st.perangkat, 50).map((o, i) => {
+      const perangkat = daftar('struktur.perangkat', 'perangkat' in st ? st.perangkat : lama.perangkat, 50).map((o, i) => {
         const x = objek(`struktur.perangkat.${i}`, o) || {};
         return {
           nama: teks(`struktur.perangkat.${i}.nama`, x.nama, 100, true),

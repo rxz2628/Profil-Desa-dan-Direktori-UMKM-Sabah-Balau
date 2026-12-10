@@ -1,14 +1,11 @@
 import { useEffect } from 'react'
 import Icon from '../components/Icon'
-import { profilDesaTampil } from '../api/profil'
+import { useProfilDesa } from '../hooks/useProfilDesa'
 import styles from './ProfilDesa.module.css'
 
 const formatAngka = (value) => new Intl.NumberFormat('id-ID').format(value)
 
 const BELUM_TERSEDIA = 'Belum tersedia'
-
-const hitungPersen = (bagian, total) =>
-  total > 0 ? Math.round((bagian / total) * 100) : 0
 
 function FotoOrang({ orang, besar = false }) {
   if (orang.photoUrl) {
@@ -37,17 +34,9 @@ export default function ProfilDesa() {
     document.title = 'Profil Desa — Desa Sabah Balau'
   }, [])
 
-  const profilDesa = profilDesaTampil()
+  const profilDesa = useProfilDesa()
   const { demografi, geografis } = profilDesa
   const { pimpinan, perangkat } = profilDesa.struktur
-
-  const totalDusun = demografi.sebaranDusun.reduce(
-    (jumlah, dusun) => jumlah + dusun.jumlah,
-    0,
-  )
-  const totalPenduduk = totalDusun || demografi.jumlahPenduduk || 0
-  const persenLakiLaki = hitungPersen(demografi.lakiLaki, totalPenduduk)
-  const persenPerempuan = hitungPersen(demografi.perempuan, totalPenduduk)
 
   return (
     <>
@@ -99,61 +88,6 @@ export default function ProfilDesa() {
         </div>
       </section>
 
-      {/* ============ VISI & MISI ============ */}
-      <section
-        className={styles.visiMisi}
-        id="visi-misi"
-        aria-labelledby="judul-visi"
-      >
-        <div className={styles.container}>
-          <h2 className={styles.centerTitle} id="judul-visi">
-            Visi &amp; Misi Desa Sabah Balau {profilDesa.periode}
-          </h2>
-
-          <div className={styles.visiGrid}>
-            <article className={`${styles.pilarCard} ${styles.visiCard}`}>
-              <div className={styles.pilarHead}>
-                <span className={`${styles.pilarIcon} ${styles.pilarIconVisi}`}>
-                  <Icon name="compass" size={22} />
-                </span>
-                <span className={styles.pilarBadge}>Visi</span>
-              </div>
-
-              <div>
-                <p className={styles.pilarLabel}>Pernyataan Visi:</p>
-                <p className={styles.visiText}>{profilDesa.visi}</p>
-              </div>
-
-              <p className={styles.periodeBarVisi}>Periode {profilDesa.periode}</p>
-            </article>
-
-            <article className={`${styles.pilarCard} ${styles.misiCard}`}>
-              <div className={styles.pilarHead}>
-                <span className={`${styles.pilarIcon} ${styles.pilarIconMisi}`}>
-                  <Icon name="flag" size={22} />
-                </span>
-                <span className={`${styles.pilarBadge} ${styles.badgeMisi}`}>
-                  Misi
-                </span>
-              </div>
-
-              <ol className={styles.misiList}>
-                {profilDesa.misi.map((butir, indeks) => (
-                  <li className={styles.misiItem} key={butir}>
-                    <span className={styles.misiNomor}>
-                      {String(indeks + 1).padStart(2, '0')}
-                    </span>
-                    <p>{butir}</p>
-                  </li>
-                ))}
-              </ol>
-
-              <p className={styles.periodeBarMisi}>Periode {profilDesa.periode}</p>
-            </article>
-          </div>
-        </div>
-      </section>
-
       {/* ============ STRUKTUR ORGANISASI ============ */}
       <section
         className={styles.struktur}
@@ -165,9 +99,11 @@ export default function ProfilDesa() {
             <h2 id="judul-struktur">
               Struktur Organisasi Pemerintahan Desa Sabah Balau
             </h2>
-            <p className={styles.masaBakti}>
-              Masa Bakti :<span>Periode {profilDesa.periode}</span>
-            </p>
+            {profilDesa.periode && (
+              <p className={styles.masaBakti}>
+                Masa Bakti :<span>Periode {profilDesa.periode}</span>
+              </p>
+            )}
           </div>
 
           <div className={styles.pimpinanGrid}>
@@ -234,117 +170,50 @@ export default function ProfilDesa() {
           </h2>
 
           <div className={styles.petaGrid}>
-            <a
-              className={styles.mapCard}
-              href="https://www.google.com/maps/search/?api=1&query=Sabah+Balau+Tanjung+Bintang+Lampung+Selatan"
-              target="_blank"
-              rel="noreferrer noopener"
-              aria-label="Buka peta wilayah Desa Sabah Balau di Google Maps"
-            >
-              <img
-                src="/images/peta-desa.svg"
-                alt=""
+            <div className={styles.mapCard}>
+              {/* Peta Google Maps: pencarian nama desa menampilkan garis batas wilayah desa. */}
+              <iframe
+                title="Peta wilayah Desa Sabah Balau"
+                src="https://maps.google.com/maps?q=Sabah+Balau,+Tanjung+Bintang,+Lampung+Selatan&z=13&output=embed"
                 loading="lazy"
+                referrerPolicy="no-referrer-when-downgrade"
+                allowFullScreen
               />
               <span className={styles.mapTag}>
                 <Icon name="mapPin" size={15} />
-                Kec. Tanjung Bintang (35.01.07.2001)
+                Desa Sabah Balau · 18.01.05.2008
               </span>
-              <span className={styles.mapAction}>
+              <a
+                className={styles.mapAction}
+                href="https://www.google.com/maps/search/?api=1&query=Sabah+Balau+Tanjung+Bintang+Lampung+Selatan"
+                target="_blank"
+                rel="noreferrer noopener"
+                aria-label="Buka peta wilayah Desa Sabah Balau di Google Maps"
+              >
                 <Icon name="search" size={14} />
-                Interaktif
-              </span>
-            </a>
-
-            <div className={styles.demografiCard}>
-              <div className={styles.demografiHead}>
-                <h3>Jumlah Penduduk</h3>
-                <span className={styles.kkPill}>
-                  {demografi.jumlahKK != null
-                    ? `${formatAngka(demografi.jumlahKK)} Kepala Keluarga`
-                    : BELUM_TERSEDIA}
+                Buka di Google Maps
+              </a>
+              {geografis.luas && (
+                <span className={styles.mapInfo}>
+                  Luas wilayah {geografis.luas}
+                  {geografis.jumlahDusun != null && ` · ${geografis.jumlahDusun} dusun`}
+                  <small>Sumber: BPS, Kecamatan Tanjung Bintang Dalam Angka 2025</small>
                 </span>
-              </div>
-
-              <div className={styles.genderGrid}>
-                <div className={styles.genderCard}>
-                  <p className={styles.genderLabel}>
-                    <Icon name="male" size={15} />
-                    Laki-laki
-                  </p>
-                  <p className={styles.genderValue}>
-                    {demografi.lakiLaki != null
-                      ? formatAngka(demografi.lakiLaki)
-                      : BELUM_TERSEDIA}
-                  </p>
-                  {totalPenduduk > 0 && (
-                    <p className={styles.genderPercent}>{persenLakiLaki}%</p>
-                  )}
-                </div>
-                <div className={styles.genderCard}>
-                  <p className={styles.genderLabel}>
-                    <Icon name="female" size={15} />
-                    Perempuan
-                  </p>
-                  <p className={styles.genderValue}>
-                    {demografi.perempuan != null
-                      ? formatAngka(demografi.perempuan)
-                      : BELUM_TERSEDIA}
-                  </p>
-                  {totalPenduduk > 0 && (
-                    <p className={styles.genderPercent}>{persenPerempuan}%</p>
-                  )}
-                </div>
-              </div>
-
-              <div className={styles.sebaran}>
-                <h4>Sebaran Penduduk per Dusun:</h4>
-                {demografi.sebaranDusun.length === 0 ? (
-                  <p className={styles.kosong}>{BELUM_TERSEDIA}</p>
-                ) : (
-                  <ul>
-                    {demografi.sebaranDusun.map((dusun, indeks) => {
-                      const persen = hitungPersen(dusun.jumlah, totalPenduduk)
-
-                      return (
-                        <li key={dusun.nama}>
-                          <p className={styles.sebaranRow}>
-                            <span>{dusun.nama}</span>
-                            <span>
-                              {formatAngka(dusun.jumlah)} Jiwa ({persen}%)
-                            </span>
-                          </p>
-                          <span className={styles.bar}>
-                            <span
-                              className={
-                                indeks % 2 === 0
-                                  ? styles.barUngu
-                                  : styles.barHijau
-                              }
-                              style={{ width: `${persen}%` }}
-                            />
-                          </span>
-                        </li>
-                      )
-                    })}
-                  </ul>
-                )}
-              </div>
+              )}
             </div>
 
-            <div className={styles.jobCard}>
-              <h3>Mata Pencaharian Warga</h3>
-              {demografi.mataPencaharian.length === 0 ? (
-                <p className={styles.kosong}>{BELUM_TERSEDIA}</p>
-              ) : (
-                <ul className={styles.jobGrid}>
-                  {demografi.mataPencaharian.map((pekerjaan) => (
-                    <li className={styles.jobItem} key={pekerjaan.nama}>
-                      <p className={styles.jobPercent}>{pekerjaan.persen}%</p>
-                      <p className={styles.jobName}>{pekerjaan.nama}</p>
-                    </li>
-                  ))}
-                </ul>
+            <div className={`${styles.demografiCard} ${styles.totalCard}`}>
+              <h3>Jumlah Penduduk</h3>
+              <p className={styles.totalValue}>
+                {demografi.jumlahPenduduk != null
+                  ? `${formatAngka(demografi.jumlahPenduduk)} Jiwa`
+                  : BELUM_TERSEDIA}
+              </p>
+              {demografi.jumlahPenduduk != null && (
+                <p className={styles.totalSumber}>
+                  Estimasi pertengahan 2024. Sumber: BPS, Kecamatan Tanjung Bintang
+                  Dalam Angka 2025
+                </p>
               )}
             </div>
           </div>

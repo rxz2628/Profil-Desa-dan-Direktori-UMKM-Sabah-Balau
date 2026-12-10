@@ -19,6 +19,8 @@ module.exports = {
   DB_PATH: path.resolve(ROOT, process.env.DB_PATH || 'data/umkm.db'),
   STORAGE_DIR: path.resolve(ROOT, process.env.STORAGE_DIR || 'storage/umkm'),
   PROFIL_PATH: path.join(ROOT, 'content', 'profil.json'),
+  // Folder hasil build frontend. Bila ada, backend ikut menyajikan website (1 alamat saat deploy).
+  FRONTEND_DIR: path.resolve(ROOT, process.env.FRONTEND_DIR || '../frontend/dist'),
   // Perubahan profil dari halaman admin disimpan terpisah, di atas isi bawaan content/profil.json.
   PROFIL_ADMIN_PATH: path.resolve(ROOT, process.env.PROFIL_ADMIN_PATH || 'data/profil-admin.json'),
   // Akun admin untuk halaman /admin di frontend (POST /api/login).

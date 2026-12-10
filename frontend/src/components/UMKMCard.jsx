@@ -24,21 +24,23 @@ function UMKMCard({ umkm }) {
         <h3 className={styles.name}>{umkm.name}</h3>
         <p className={styles.description}>{umkm.description}</p>
 
-        <div className={styles.priceRow}>
-          <span className={styles.priceLabel}>Harga Mulai</span>
-          <span className={styles.price}>
-            {umkm.priceMin === null ? 'Hubungi Penjual' : rupiah.format(umkm.priceMin)}
-          </span>
-        </div>
+        {umkm.priceMin != null && (
+          <div className={styles.priceRow}>
+            <span className={styles.priceLabel}>Harga Mulai</span>
+            <span className={styles.price}>{rupiah.format(umkm.priceMin)}</span>
+          </div>
+        )}
 
-        <a
-          className={styles.whatsapp}
-          href={`https://wa.me/${umkm.whatsapp}`}
-          target="_blank"
-          rel="noreferrer"
-        >
-          WhatsApp
-        </a>
+        {umkm.whatsapp && (
+          <a
+            className={styles.whatsapp}
+            href={`https://wa.me/${umkm.whatsapp}`}
+            target="_blank"
+            rel="noreferrer"
+          >
+            WhatsApp
+          </a>
+        )}
       </div>
 
       <Link to={`/umkm/${umkm.slug}`} className={styles.overlay}>

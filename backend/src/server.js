@@ -1,13 +1,17 @@
 // Titik masuk server. Menjalankan HTTP server bawaan Node.js di PORT (default 8000).
 const http = require('http');
 const { PORT, PUBLIC_URL, CORS_ORIGINS, ADMIN_PASSWORD } = require('./config');
+
+const METODE_UBAH = new Set(['POST', 'PATCH', 'PUT', 'DELETE']);
 const { fail, ok, applyCors, securityHeaders, clientIp, HttpError } = require('./http');
 const { createLimiter } = require('./ratelimit');
 const { servePhoto } = require('./storage');
+const { serveFrontend } = require('./frontend');
 const umkm = require('./routes/umkm');
 const profil = require('./routes/profil');
 const admin = require('./routes/admin');
 const auth = require('./routes/auth');
+const fotoAdmin = require('./routes/foto');
 const berita = require('./routes/berita');
 
 // Daftar route: [method, pola URL, handler]. Bagian dalam kurung pada pola dikirim ke handler.
@@ -27,6 +31,7 @@ const routes = [
   ['GET', /^\/api\/admin\/umkm\/(\d{1,10})$/, admin.detail],
   ['PATCH', /^\/api\/admin\/umkm\/(\d{1,10})$/, admin.update],
   ['DELETE', /^\/api\/admin\/umkm\/(\d{1,10})$/, admin.remove],
+  ['POST', /^\/api\/admin\/foto$/, fotoAdmin.upload],
   ['GET', /^\/api\/admin\/berita$/, berita.adminList],
   ['POST', /^\/api\/admin\/berita$/, berita.create],
   ['GET', /^\/api\/admin\/berita\/(\d{1,10})$/, berita.adminDetail],
@@ -44,6 +49,13 @@ async function handle(req, res) {
 
   if (!umum.hit(clientIp(req))) return fail(res, 429, 'Terlalu banyak permintaan. Coba lagi sebentar lagi.');
 
+  // Anti-CSRF: permintaan yang mengubah data dari halaman web lain ditolak. Browser selalu mengirim
+  // header Origin untuk POST/PATCH/DELETE; skrip/terminal (tanpa Origin) tetap boleh.
+  const origin = req.headers.origin;
+  if (METODE_UBAH.has(req.method) && origin && !CORS_ORIGINS.includes(origin)) {
+    return fail(res, 403, 'Permintaan dari situs lain ditolak');
+  }
+
   const url = new URL(req.url, 'http://localhost');
   const pathname = url.pathname.length > 1 ? url.pathname.replace(/\/+$/, '') : url.pathname;
 
@@ -53,6 +65,9 @@ async function handle(req, res) {
     if (servePhoto(res, foto[1])) return;
     return fail(res, 404, 'Gambar tidak ditemukan');
   }
+
+  // Website (frontend hasil build) untuk semua alamat selain /api.
+  if (!pathname.startsWith('/api/') && pathname !== '/api' && serveFrontend(req, res, pathname)) return;
 
   let pathMatched = false;
   for (const [method, pattern, handler] of routes) {

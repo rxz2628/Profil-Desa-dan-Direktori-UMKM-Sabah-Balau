@@ -13,6 +13,7 @@
     "seed": "node --disable-warning=ExperimentalWarning scripts/seed.js",
     "seed:reset": "node --disable-warning=ExperimentalWarning scripts/seed.js --reset",
     "admin": "node --disable-warning=ExperimentalWarning scripts/admin.js",
-    "test": "node --disable-warning=ExperimentalWarning scripts/uji-api.js"
+    "test": "node --disable-warning=ExperimentalWarning scripts/uji-api.js",
+    "start:hosting": "node --disable-warning=ExperimentalWarning scripts/seed.js --sekali && node --disable-warning=ExperimentalWarning src/server.js"
   }
 }

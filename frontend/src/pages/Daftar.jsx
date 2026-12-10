@@ -27,7 +27,8 @@ function validate(form) {
   if (!form.address.trim()) errors.address = "Alamat wajib diisi.";
 
   const wa = form.whatsapp.replace(/\D/g, "");
-  if (!/^62\d{8,13}$/.test(wa)) {
+  // WhatsApp opsional: hanya dicek bila diisi.
+  if (wa && !/^62\d{8,13}$/.test(wa)) {
     errors.whatsapp = "Nomor harus diawali 62, hanya angka (contoh: 6281234567890).";
   }
 
@@ -197,7 +198,7 @@ function Daftar() {
         </div>
 
         <div className={styles.field}>
-          <label htmlFor="whatsapp" className={styles.label}>Nomor WhatsApp</label>
+          <label htmlFor="whatsapp" className={styles.label}>Nomor WhatsApp (opsional)</label>
           <input
             id="whatsapp"
             name="whatsapp"

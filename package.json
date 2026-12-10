@@ -1,0 +1,12 @@
+{
+  "name": "desa-sabah-balau",
+  "private": true,
+  "description": "Website Profil Desa & Direktori UMKM Sabah Balau (frontend + backend dalam satu layanan saat deploy)",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "build": "cd frontend && npm ci && npm run build",
+    "start": "cd backend && npm run start:hosting"
+  }
+}

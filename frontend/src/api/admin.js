@@ -1,4 +1,5 @@
 import { request, BOLEH_TIRUAN } from "./http.js";
+import { fotoPersegi, blobKeDataUrl } from "../utils/fotoPersegi.js";
 
 const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -275,4 +276,16 @@ export async function setStatusPendaftaran(id, status) {
   }
   const updated = await panggil(`/admin/umkm/${id}`, { method: "PATCH", json: { status } });
   return { data: { id, status: updated.status } };
+}
+
+// Unggah satu foto (misalnya foto perangkat desa) dan kembalikan URL-nya.
+// Foto dipotong persegi dan dikecilkan dulu di browser. Pada mode data contoh
+// (backend tidak aktif) foto disimpan sebagai data URL di browser saja.
+export async function unggahFotoAdmin(file) {
+  const blob = await fotoPersegi(file);
+  if (modeTiruan()) return blobKeDataUrl(blob);
+  const body = new FormData();
+  body.append("foto", blob, "foto.jpg");
+  const hasil = await panggil("/admin/foto", { method: "POST", body, timeoutMs: 60000 });
+  return hasil.url;
 }

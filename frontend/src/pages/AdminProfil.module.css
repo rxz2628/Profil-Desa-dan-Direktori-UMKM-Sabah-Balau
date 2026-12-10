@@ -291,3 +291,67 @@
     font-size: 28px;
   }
 }
+
+.fotoEditor {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 4px 0 12px;
+}
+
+.fotoPreview,
+.fotoKosong {
+  flex: 0 0 auto;
+  width: 72px;
+  height: 72px;
+  border-radius: 12px;
+}
+
+.fotoPreview {
+  object-fit: cover;
+  border: 1px solid #dfe6f2;
+}
+
+.fotoKosong {
+  display: grid;
+  place-items: center;
+  padding: 6px;
+  color: #8a94a8;
+  font-size: 11px;
+  text-align: center;
+  background: #f1f4f9;
+}
+
+.fotoAksi {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.fotoTombol,
+.fotoHapus {
+  padding: 7px 12px;
+  font-size: 13px;
+  font-weight: 600;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.fotoTombol {
+  color: #fff;
+  background: var(--primary, #2f5bd3);
+}
+
+.fotoHapus {
+  color: #c2410c;
+  background: transparent;
+  border: 1px solid #f3c6a8;
+}
+
+.fotoGalat {
+  flex-basis: 100%;
+  margin: 0;
+  color: #c2410c;
+  font-size: 12px;
+}

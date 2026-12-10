@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { profilDesa } from '../content/profilDesa'
+import { useProfilDesa } from '../hooks/useProfilDesa'
 import Icon from './Icon'
 import styles from './Footer.module.css'
 
@@ -9,23 +9,19 @@ const menu = [
   { label: 'Direktori UMKM', to: '/umkm' },
 ]
 
-const { kontak } = profilDesa
-const nomorTelepon = kontak.telepon.replace(/[^\d+]/g, '')
+const BELUM_TERSEDIA = 'Belum tersedia'
 
 export default function Footer() {
+  const { kontak } = useProfilDesa()
+  const nomorTelepon = kontak.telepon ? kontak.telepon.replace(/[^\d+]/g, '') : null
+
   return (
     <footer className={styles.footer}>
       <div className={styles.inner}>
         <div className={styles.brand}>
           <p className={styles.brandName}>Desa Sabah Balau</p>
           <p className={styles.brandMeta}>Pemerintah Kabupaten Lampung Selatan</p>
-          <address className={styles.address}>
-            Kantor Kepala Desa Sabah Balau
-            <br />
-            Jl. Raya Sabah Balau, Kec. Tanjung Bintang
-            <br />
-            Kab. Lampung Selatan, Lampung
-          </address>
+          <address className={styles.address}>{kontak.alamat}</address>
         </div>
 
         <nav className={styles.column} aria-labelledby="footer-menu">
@@ -48,21 +44,29 @@ export default function Footer() {
           <ul className={styles.contact}>
             <li>
               <Icon name="mail" size={16} />
-              <a className={styles.contactLink} href={`mailto:${kontak.email}`}>
-                {kontak.email}
-              </a>
+              {kontak.email ? (
+                <a className={styles.contactLink} href={`mailto:${kontak.email}`}>
+                  {kontak.email}
+                </a>
+              ) : (
+                <span>Email: {BELUM_TERSEDIA}</span>
+              )}
             </li>
             <li>
               <Icon name="phone" size={16} />
-              <a className={styles.contactLink} href={`tel:${nomorTelepon}`}>
-                {kontak.telepon}
-              </a>
+              {nomorTelepon ? (
+                <a className={styles.contactLink} href={`tel:${nomorTelepon}`}>
+                  {kontak.telepon}
+                </a>
+              ) : (
+                <span>Telepon: {BELUM_TERSEDIA}</span>
+              )}
             </li>
             <li className={styles.hours}>
               <Icon name="clock" size={16} />
               <span>
                 <span className={styles.hoursLabel}>Jam Operasional:</span>
-                {kontak.jamLayanan}
+                {kontak.jamLayanan || BELUM_TERSEDIA}
               </span>
             </li>
           </ul>

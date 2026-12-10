@@ -13,29 +13,25 @@
 export const profilDesa = {
   nama: 'Desa Sabah Balau',
   kecamatan: 'Kecamatan Tanjung Bintang, Lampung Selatan',
-  periode: '2020 – 2026',
+  // Data yang belum dikonfirmasi pemerintah desa sengaja dikosongkan (null / [])
+  // supaya halaman menampilkan "Belum tersedia", bukan data karangan.
+  periode: '2026',
 
   ringkasan:
     'Mengenal lebih dekat tata kelola desa, arah visi pembangunan desa serta pemberdayaan UMKM masyarakat di Desa Sabah Balau.',
 
-  jargon:
-    'Pemerintah Desa Sabah Balau berkomitmen mewujudkan transparansi data, peningkatan kesejahteraan masyarakat berbasis digitalisasi, dan pelayanan publik yang inklusif.',
+  jargon: null,
 
+  // Sumber: lampungnetwork.com (4 Feb 2021) dan sriwijayatoday.com (1 Apr 2022).
   sejarah:
-    'Desa Sabah Balau berada di Kecamatan Tanjung Bintang, Kabupaten Lampung Selatan. Wilayahnya didominasi lahan pertanian dan perkebunan yang menjadi sumber penghidupan utama warga, dengan UMKM rumahan yang tumbuh di setiap dusun.',
+    'Desa Sabah Balau berada di Kecamatan Tanjung Bintang, Kabupaten Lampung Selatan, dan telah berdiri sejak tahun 1908. Kantor desa yang baru diresmikan pada 1 April 2022.',
 
-  visi:
-    'Mewujudkan Desa Sabah Balau yang maju, mandiri, dan sejahtera melalui tata kelola pemerintahan yang transparan, pelayanan publik yang inklusif, serta penguatan ekonomi masyarakat berbasis potensi lokal dan digitalisasi.',
+  visi: null,
 
-  misi: [
-    'Meningkatkan kualitas tata kelola pemerintahan desa yang transparan, akuntabel, dan berbasis data.',
-    'Mengembangkan potensi pertanian, perkebunan, dan UMKM warga agar mampu bersaing di pasar yang lebih luas.',
-    'Meningkatkan pelayanan publik yang cepat, ramah, dan inklusif bagi seluruh warga desa.',
-    'Memperkuat pembangunan infrastruktur dasar serta kualitas sumber daya manusia dan lingkungan hidup.',
-  ],
+  misi: [],
 
   // Sumber: papan Struktur Kepemerintahan Desa Sabah Balau di kantor desa (difoto 15 November 2026).
-  // Foto perangkat belum dipakai: menunggu izin dari pihak desa.
+  // Foto perangkat dipotong dari papan struktur yang sama; pemakaian di website sudah diizinkan.
   struktur: {
     pimpinan: {
       nama: 'Pujianto, S.E.',
@@ -44,7 +40,7 @@ export const profilDesa = {
       deskripsi:
         'Memimpin penyelenggaraan pemerintahan, pembangunan, dan pemberdayaan masyarakat Desa Sabah Balau.',
       email: null,
-      photoUrl: null,
+      photoUrl: '/images/perangkat/01-pujianto-kepala-desa.jpg',
     },
     perangkat: [
       {
@@ -53,7 +49,7 @@ export const profilDesa = {
         unit: 'Sekretariat',
         deskripsi:
           'Mengelola administrasi, perencanaan, dan keuangan desa bersama seluruh perangkat.',
-        photoUrl: null,
+        photoUrl: '/images/perangkat/02-erpandi-sekretaris-desa.jpg',
       },
       {
         nama: 'Yunita Nurul Septiana',
@@ -61,15 +57,15 @@ export const profilDesa = {
         unit: 'Sekretariat',
         deskripsi:
           'Mengelola surat-menyurat, arsip, inventaris, dan administrasi umum desa.',
-        photoUrl: null,
+        photoUrl: '/images/perangkat/06-yunita-nurul-septiana-kaur-umum.jpg',
       },
       {
-        nama: 'Muhamad Jamal Aripin',
+        nama: 'Muhamad Jainal Aripin',
         jabatan: 'Kaur Perencanaan',
         unit: 'Sekretariat',
         deskripsi:
           'Menyusun rencana kerja dan anggaran desa serta evaluasi program.',
-        photoUrl: null,
+        photoUrl: '/images/perangkat/07-muhamad-jamal-aripin-kaur-perencanaan.jpg',
       },
       {
         nama: 'Ois Widyawati',
@@ -77,7 +73,7 @@ export const profilDesa = {
         unit: 'Sekretariat',
         deskripsi:
           'Menatausahakan anggaran, laporan keuangan, dan pertanggungjawaban APBDes.',
-        photoUrl: null,
+        photoUrl: '/images/perangkat/08-ois-widyawati-kaur-keuangan.jpg',
       },
       {
         nama: 'Heriansyah, A.Md.',
@@ -85,7 +81,7 @@ export const profilDesa = {
         unit: 'Pelaksana Teknis',
         deskripsi:
           'Membina administrasi kewilayahan, ketenteraman, dan ketertiban masyarakat.',
-        photoUrl: null,
+        photoUrl: '/images/perangkat/03-heriansyah-kasi-kepemerintahan.jpg',
       },
       {
         nama: 'Agus Setiawan',
@@ -93,7 +89,7 @@ export const profilDesa = {
         unit: 'Pelaksana Teknis',
         deskripsi:
           'Menangani pembangunan, pemberdayaan, dan program kesejahteraan warga.',
-        photoUrl: null,
+        photoUrl: '/images/perangkat/04-agus-setiawan-kasi-kesra.jpg',
       },
       {
         nama: 'Putri Endriana',
@@ -101,7 +97,7 @@ export const profilDesa = {
         unit: 'Pelaksana Teknis',
         deskripsi:
           'Memberikan layanan administrasi dan pendampingan kepada warga.',
-        photoUrl: null,
+        photoUrl: '/images/perangkat/05-putri-endriana-kasi-pelayanan.jpg',
       },
       {
         nama: 'Bambang Priyanto',
@@ -109,7 +105,7 @@ export const profilDesa = {
         unit: 'Kewilayahan',
         deskripsi:
           'Penghubung pemerintah desa dengan warga Dusun 1A.',
-        photoUrl: null,
+        photoUrl: '/images/perangkat/09-bambang-priyanto-kadus-1a.jpg',
       },
       {
         nama: 'Sunardi',
@@ -117,23 +113,23 @@ export const profilDesa = {
         unit: 'Kewilayahan',
         deskripsi:
           'Penghubung pemerintah desa dengan warga Dusun 1B.',
-        photoUrl: null,
+        photoUrl: '/images/perangkat/10-sunardi-kadus-1b.jpg',
       },
       {
-        nama: 'Hanapi Maolanasyah',
+        nama: 'Hanafi Maulanasyah',
         jabatan: 'Kepala Dusun 1C',
         unit: 'Kewilayahan',
         deskripsi:
           'Penghubung pemerintah desa dengan warga Dusun 1C.',
-        photoUrl: null,
+        photoUrl: '/images/perangkat/11-hanafi-maulanasyah-kadus-1c.jpg',
       },
       {
-        nama: 'Febri Yusanto',
+        nama: 'Febri Yusnanto',
         jabatan: 'Kepala Dusun 2A',
         unit: 'Kewilayahan',
         deskripsi:
           'Penghubung pemerintah desa dengan warga Dusun 2A.',
-        photoUrl: null,
+        photoUrl: '/images/perangkat/12-febri-yusanto-kadus-2a.jpg',
       },
       {
         nama: 'Basuki Santoso',
@@ -141,7 +137,7 @@ export const profilDesa = {
         unit: 'Kewilayahan',
         deskripsi:
           'Penghubung pemerintah desa dengan warga Dusun 2B.',
-        photoUrl: null,
+        photoUrl: '/images/perangkat/13-basuki-santoso-kadus-2b.jpg',
       },
       {
         nama: 'Supandi',
@@ -149,7 +145,7 @@ export const profilDesa = {
         unit: 'Kewilayahan',
         deskripsi:
           'Penghubung pemerintah desa dengan warga Dusun 3A.',
-        photoUrl: null,
+        photoUrl: '/images/perangkat/14-supandi-kadus-3a.jpg',
       },
       {
         nama: 'Anton Andriansyah',
@@ -157,16 +153,18 @@ export const profilDesa = {
         unit: 'Kewilayahan',
         deskripsi:
           'Penghubung pemerintah desa dengan warga Dusun 3B.',
-        photoUrl: null,
+        photoUrl: '/images/perangkat/15-anton-andriansyah-kadus-3b.jpg',
       },
     ],
   },
 
-  // Data wilayah dan demografi belum tersedia dari desa; sengaja null/[] agar
-  // halaman menampilkan "Belum tersedia", bukan angka contoh.
+  // Luas, jumlah penduduk dan dusun: BPS, Kecamatan Tanjung Bintang Dalam Angka 2025
+  // (estimasi penduduk pertengahan 2024) dan Wikipedia desa Sabah Balau (7 dusun).
+  // Data lain belum tersedia dari desa; sengaja null/[] agar halaman menampilkan
+  // "Belum tersedia", bukan angka contoh.
   geografis: {
-    luas: null,
-    jumlahDusun: null,
+    luas: '16,45 km²',
+    jumlahDusun: 7,
     batasUtara: null,
     batasSelatan: null,
     batasTimur: null,
@@ -174,7 +172,7 @@ export const profilDesa = {
   },
 
   demografi: {
-    jumlahPenduduk: null,
+    jumlahPenduduk: 7131,
     jumlahKK: null,
     lakiLaki: null,
     perempuan: null,
@@ -184,9 +182,9 @@ export const profilDesa = {
 
   kontak: {
     alamat:
-      'Kantor Kepala Desa Sabah Balau, Jl. Raya Sabah Balau, Kec. Tanjung Bintang, Kab. Lampung Selatan, Lampung',
-    telepon: '+62 812-0000-0000',
-    email: 'pemdes@sabahbalau.desa.id',
-    jamLayanan: 'Senin – Jumat, 08.00 – 15.00 WIB',
+      'Kantor Desa Sabah Balau, Jl. M. Azizy, Kec. Tanjung Bintang, Kab. Lampung Selatan, Lampung 35361',
+    telepon: null,
+    email: null,
+    jamLayanan: '07.30 – 15.30 WIB',
   },
 }
