@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /api/
+
+Sitemap: https://profil-desa-dan-direktori-umkm-sabah-balau-production.up.railway.app/sitemap.xml
